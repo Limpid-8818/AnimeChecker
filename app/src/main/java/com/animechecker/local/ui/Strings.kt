@@ -93,6 +93,9 @@ object Strings {
     const val EXPAND = "展开"
     const val COLLAPSE = "收起"
     const val CHANGE_STATUS = "状态"
+    const val CLOSE = "关闭"
+    const val COVER_PREVIEW = "查看封面大图"
+    const val COVER_LOAD_FAILED = "封面加载失败"
 
     // 我的评分与备注
     const val MY_RATING = "我的评分"

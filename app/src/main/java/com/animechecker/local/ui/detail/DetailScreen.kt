@@ -87,6 +87,7 @@ fun DetailScreen(
     var editingComment by remember { mutableStateOf(false) }
     var editingTranslation by remember { mutableStateOf(false) }
     var confirmRemove by remember { mutableStateOf(false) }
+    var viewingCover by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) { viewModel.load() }
 
@@ -145,6 +146,7 @@ fun DetailScreen(
                     track = state.track,
                     showOriginal = showOriginal,
                     onToggleOriginal = { showOriginal = !showOriginal },
+                    onCoverClick = { if (subject.coverUrl != null) viewingCover = true },
                     onEditEpisodes = { editingEpisodes = true },
                     onEditRating = { editingRating = true },
                     onEditComment = { editingComment = true },
@@ -323,6 +325,14 @@ fun DetailScreen(
         )
     }
 
+    if (viewingCover && subject?.coverUrl != null) {
+        CoverLightbox(
+            coverUrl = subject.coverUrl,
+            contentDescription = subject.nameCn ?: subject.name,
+            onDismiss = { viewingCover = false },
+        )
+    }
+
     if (editingEpisodes && track != null && subject != null) {
         EpisodeCheckSheet(
             title = subject.nameCn ?: subject.name,
@@ -350,6 +360,7 @@ private fun DetailContent(
     track: TrackEntry?,
     showOriginal: Boolean,
     onToggleOriginal: () -> Unit,
+    onCoverClick: () -> Unit,
     onEditEpisodes: () -> Unit,
     onEditRating: () -> Unit,
     onEditComment: () -> Unit,
@@ -367,7 +378,7 @@ private fun DetailContent(
             .verticalScroll(rememberScrollState())
             .padding(bottom = 24.dp),
     ) {
-        Header(subject)
+        Header(subject, onCoverClick = onCoverClick)
 
         // 数据行：已放送 / 总集数 / 首播 三格同卡
         Spacer(Modifier.height(14.dp))
@@ -486,11 +497,25 @@ private fun DetailContent(
 
 /** 头部：封面 96×136 + 名称、原名、评分、季度与放送日。 */
 @Composable
-private fun Header(subject: Subject) {
+private fun Header(subject: Subject, onCoverClick: () -> Unit) {
     Row(modifier = Modifier.padding(horizontal = 16.dp)) {
+        val coverModifier = Modifier
+            .size(width = 96.dp, height = 136.dp)
+            .let { base ->
+                if (subject.coverUrl != null) {
+                    base
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable(
+                            onClickLabel = Strings.COVER_PREVIEW,
+                            onClick = onCoverClick,
+                        )
+                } else {
+                    base
+                }
+            }
         CoverImage(
             model = subject.coverUrl,
-            modifier = Modifier.size(width = 96.dp, height = 136.dp)
+            modifier = coverModifier,
         )
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
