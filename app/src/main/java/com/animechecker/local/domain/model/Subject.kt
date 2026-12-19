@@ -11,6 +11,7 @@ data class Subject(
     // 简介英文原文，译文缺失时回退显示。
     val summaryEn: String? = null,
     val coverUrl: String? = null,
+    val coverLargeUrl: String? = null,
     val airDate: LocalDate? = null,
     // 放送星期，1-7。
     val airWeekday: Int? = null,

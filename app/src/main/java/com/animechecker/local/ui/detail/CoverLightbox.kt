@@ -11,7 +11,9 @@ import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -37,6 +39,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -44,6 +47,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
+import coil3.request.ImageRequest
+import coil3.request.crossfade
 import com.animechecker.local.ui.Strings
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -101,19 +106,27 @@ internal fun dismissDragAlpha(
     return (baseAlpha - (baseAlpha - minAlpha) * progress).coerceIn(minAlpha, baseAlpha)
 }
 
+/** 仅当高清图地址非空且与预览图不同时，才需要按需加载高清图层。 */
+internal fun resolveHdCoverUrl(previewUrl: String, hdUrl: String?): String? =
+    hdUrl?.takeIf { it.isNotBlank() && it != previewUrl }
+
 /**
  * 详情页封面全屏灯箱：支持双指缩放、拖拽平移、双击放大/还原、未缩放时下滑关闭与点击关闭。
+ * 先展示已缓存的 [previewUrl]，并在存在不同的 [hdUrl] 时在后台按需叠加高清图。
  */
 @Composable
 internal fun CoverLightbox(
-    coverUrl: String,
+    previewUrl: String,
+    hdUrl: String?,
     contentDescription: String,
     onDismiss: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     val density = LocalDensity.current
     val dismissThresholdPx = with(density) { 120.dp.toPx() }
     val backdropFadeDistancePx = with(density) { 320.dp.toPx() }
+    val targetHdUrl = remember(previewUrl, hdUrl) { resolveHdCoverUrl(previewUrl, hdUrl) }
 
     var scale by remember { mutableFloatStateOf(LIGHTBOX_MIN_SCALE) }
     var offsetX by remember { mutableFloatStateOf(0f) }
@@ -122,7 +135,12 @@ internal fun CoverLightbox(
     var animJob by remember { mutableStateOf<Job?>(null) }
 
     var containerSize by remember { mutableStateOf(IntSize.Zero) }
-    var imageState by remember { mutableStateOf<AsyncImagePainter.State>(AsyncImagePainter.State.Empty) }
+    var previewState by remember(previewUrl) {
+        mutableStateOf<AsyncImagePainter.State>(AsyncImagePainter.State.Empty)
+    }
+    var hdState by remember(targetHdUrl) {
+        mutableStateOf<AsyncImagePainter.State>(AsyncImagePainter.State.Empty)
+    }
 
     val currentOnDismiss by rememberUpdatedState(onDismiss)
     val currentContainerSize by rememberUpdatedState(containerSize)
@@ -289,11 +307,7 @@ internal fun CoverLightbox(
                     }
                 },
         ) {
-            AsyncImage(
-                model = coverUrl,
-                contentDescription = contentDescription,
-                contentScale = ContentScale.Fit,
-                onState = { imageState = it },
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer {
@@ -303,17 +317,49 @@ internal fun CoverLightbox(
                         translationX = offsetX
                         translationY = offsetY + dismissDragY
                     },
-            )
+            ) {
+                AsyncImage(
+                    model = previewUrl,
+                    contentDescription = if (targetHdUrl == null) contentDescription else null,
+                    contentScale = ContentScale.Fit,
+                    onState = { previewState = it },
+                    modifier = Modifier.fillMaxSize(),
+                )
+                if (targetHdUrl != null) {
+                    val hdRequest = remember(context, targetHdUrl) {
+                        ImageRequest.Builder(context)
+                            .data(targetHdUrl)
+                            .crossfade(true)
+                            .build()
+                    }
+                    AsyncImage(
+                        model = hdRequest,
+                        contentDescription = contentDescription,
+                        contentScale = ContentScale.Fit,
+                        onState = { hdState = it },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+            }
 
-            when (imageState) {
-                is AsyncImagePainter.State.Loading -> {
+            val previewFailed = previewState is AsyncImagePainter.State.Error
+            val hdLoaded = hdState is AsyncImagePainter.State.Success
+            val hdFailed = hdState is AsyncImagePainter.State.Error
+            val showCenterLoading = previewState is AsyncImagePainter.State.Loading && !hdLoaded
+            val showHdLoading = previewState is AsyncImagePainter.State.Success &&
+                targetHdUrl != null &&
+                hdState is AsyncImagePainter.State.Loading
+            val showError = previewFailed && (targetHdUrl == null || hdFailed)
+
+            when {
+                showCenterLoading -> {
                     CircularProgressIndicator(
                         color = Color.White,
                         modifier = Modifier.align(Alignment.Center),
                     )
                 }
 
-                is AsyncImagePainter.State.Error -> {
+                showError -> {
                     Text(
                         text = Strings.COVER_LOAD_FAILED,
                         style = MaterialTheme.typography.bodyMedium,
@@ -322,7 +368,17 @@ internal fun CoverLightbox(
                     )
                 }
 
-                else -> Unit
+                showHdLoading -> {
+                    CircularProgressIndicator(
+                        color = Color.White.copy(alpha = 0.7f),
+                        strokeWidth = 2.dp,
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .navigationBarsPadding()
+                            .padding(bottom = 24.dp)
+                            .size(20.dp),
+                    )
+                }
             }
 
             IconButton(

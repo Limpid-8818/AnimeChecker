@@ -19,6 +19,7 @@ data class SubjectEntity(
     val summary: String? = null,
     val summaryEn: String? = null,
     val coverUrl: String? = null,
+    val coverLargeUrl: String? = null,
     /** yyyy-MM-dd，周更推算兜底用。 */
     val airDate: String? = null,
     /** 1-7，放送星期。 */
@@ -52,6 +53,7 @@ fun SubjectEntity.toDomain(): Subject = Subject(
     summary = summary,
     summaryEn = summaryEn,
     coverUrl = coverUrl,
+    coverLargeUrl = coverLargeUrl,
     airDate = airDate?.let(LocalDate::parse),
     airWeekday = airWeekday,
     epsTotal = epsTotal,
@@ -78,6 +80,7 @@ fun Subject.toEntity(syncedAt: Long, old: SubjectEntity? = null): SubjectEntity 
     summary = summary ?: old?.summary,
     summaryEn = summaryEn ?: old?.summaryEn,
     coverUrl = coverUrl ?: old?.coverUrl,
+    coverLargeUrl = coverLargeUrl ?: old?.coverLargeUrl,
     airDate = airDate?.toString() ?: old?.airDate,
     airWeekday = airWeekday ?: old?.airWeekday,
     epsTotal = epsTotal ?: old?.epsTotal,

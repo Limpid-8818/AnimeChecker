@@ -22,11 +22,18 @@ object DatabaseFactory {
         }
     }
 
+    /** v3：subjects 增加高清封面链接，供详情页灯箱按需加载。 */
+    private val MIGRATION_2_3 = object : Migration(2, 3) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE subjects ADD COLUMN coverLargeUrl TEXT")
+        }
+    }
+
     fun create(context: Context): AppDatabase = Room.databaseBuilder(
         context.applicationContext,
         AppDatabase::class.java,
         DB_NAME,
-    ).addMigrations(MIGRATION_1_2)
+    ).addMigrations(MIGRATION_1_2, MIGRATION_2_3)
         .fallbackToDestructiveMigration(dropAllTables = true)
         .build()
 }

@@ -81,7 +81,10 @@ internal data class MediaDto(
 )
 
 @Serializable
-internal data class CoverImageDto(val large: String? = null)
+internal data class CoverImageDto(
+    val large: String? = null,
+    val extraLarge: String? = null,
+)
 
 @Serializable
 internal data class TitleDto(

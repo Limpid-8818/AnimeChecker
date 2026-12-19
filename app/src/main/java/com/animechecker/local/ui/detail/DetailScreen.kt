@@ -146,7 +146,9 @@ fun DetailScreen(
                     track = state.track,
                     showOriginal = showOriginal,
                     onToggleOriginal = { showOriginal = !showOriginal },
-                    onCoverClick = { if (subject.coverUrl != null) viewingCover = true },
+                    onCoverClick = {
+                        if ((subject.coverUrl ?: subject.coverLargeUrl) != null) viewingCover = true
+                    },
                     onEditEpisodes = { editingEpisodes = true },
                     onEditRating = { editingRating = true },
                     onEditComment = { editingComment = true },
@@ -325,9 +327,11 @@ fun DetailScreen(
         )
     }
 
-    if (viewingCover && subject?.coverUrl != null) {
+    val lightboxPreviewUrl = subject?.coverUrl ?: subject?.coverLargeUrl
+    if (viewingCover && subject != null && lightboxPreviewUrl != null) {
         CoverLightbox(
-            coverUrl = subject.coverUrl,
+            previewUrl = lightboxPreviewUrl,
+            hdUrl = subject.coverLargeUrl,
             contentDescription = subject.nameCn ?: subject.name,
             onDismiss = { viewingCover = false },
         )
@@ -499,10 +503,11 @@ private fun DetailContent(
 @Composable
 private fun Header(subject: Subject, onCoverClick: () -> Unit) {
     Row(modifier = Modifier.padding(horizontal = 16.dp)) {
+        val hasCover = (subject.coverUrl ?: subject.coverLargeUrl) != null
         val coverModifier = Modifier
             .size(width = 96.dp, height = 136.dp)
             .let { base ->
-                if (subject.coverUrl != null) {
+                if (hasCover) {
                     base
                         .clip(RoundedCornerShape(8.dp))
                         .clickable(

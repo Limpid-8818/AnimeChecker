@@ -31,6 +31,7 @@ internal fun MediaDto.toSubject(scheduleEpoch: Long? = null): Subject {
         name = title?.romaji ?: title?.english ?: title?.native ?: "AniList #$id",
         summaryEn = description?.let(::cleanDescription),
         coverUrl = coverImage?.large,
+        coverLargeUrl = coverImage?.extraLarge,
         airDate = date,
         airWeekday = weekDay(scheduleEpoch, date),
         epsTotal = episodes,
