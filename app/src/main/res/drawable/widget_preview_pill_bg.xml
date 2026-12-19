@@ -2,6 +2,6 @@
 <!-- 组件选择器预览圆钮底色 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="#2E90FA" />
+    <solid android:color="@color/widget_preview_primary" />
     <corners android:radius="999dp" />
 </shape>

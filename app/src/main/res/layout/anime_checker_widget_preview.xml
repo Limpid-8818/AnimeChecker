@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 组件选择器静态预览（Android 15前） -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
@@ -29,7 +30,7 @@
             android:text="@string/widget_preview_title"
             android:textSize="14sp"
             android:textStyle="bold"
-            android:textColor="#1F2329" />
+            android:textColor="@color/widget_preview_on_surface" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -40,14 +41,14 @@
             android:layout_width="20dp"
             android:layout_height="20dp"
             android:src="@drawable/ic_widget_chevron_left"
-            android:tint="#2E90FA" />
+            android:tint="@color/widget_preview_primary" />
 
         <ImageView
             android:layout_width="20dp"
             android:layout_height="20dp"
             android:layout_marginStart="12dp"
             android:src="@drawable/ic_widget_chevron_right"
-            android:tint="#2E90FA" />
+            android:tint="@color/widget_preview_primary" />
     </LinearLayout>
 
     <!-- 卡片内容：封面 + 文字区 + 圆形按钮 -->
@@ -82,7 +83,7 @@
                 android:text="@string/widget_preview_title_a"
                 android:textSize="16sp"
                 android:textStyle="bold"
-                android:textColor="#1F2329" />
+                android:textColor="@color/widget_preview_on_surface" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -100,7 +101,7 @@
                     android:text="@string/widget_preview_watched_a"
                     android:textSize="24sp"
                     android:textStyle="bold"
-                    android:textColor="#1F2329" />
+                    android:textColor="@color/widget_preview_on_surface" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -109,7 +110,7 @@
                     android:layout_marginBottom="4dp"
                     android:text="@string/widget_preview_total_a"
                     android:textSize="13sp"
-                    android:textColor="#6E7784" />
+                    android:textColor="@color/widget_preview_on_surface_variant" />
             </LinearLayout>
 
             <ProgressBar
@@ -119,8 +120,8 @@
                 android:layout_marginTop="4dp"
                 android:max="100"
                 android:progress="33"
-                android:progressTint="#2E90FA"
-                android:progressBackgroundTint="#E3E9F0" />
+                android:progressTint="@color/widget_preview_primary"
+                android:progressBackgroundTint="@color/widget_preview_outline" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -137,14 +138,14 @@
                     android:paddingVertical="2dp"
                     android:text="@string/widget_preview_weekday"
                     android:textSize="11sp"
-                    android:textColor="#FFFFFF" />
+                    android:textColor="@color/widget_preview_on_primary_container" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="·"
                     android:textSize="11sp"
-                    android:textColor="#6E7784" />
+                    android:textColor="@color/widget_preview_on_surface_variant" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -154,7 +155,7 @@
                     android:ellipsize="end"
                     android:text="@string/widget_preview_airing_a"
                     android:textSize="11sp"
-                    android:textColor="#6E7784" />
+                    android:textColor="@color/widget_preview_on_surface_variant" />
             </LinearLayout>
         </LinearLayout>
 
@@ -167,7 +168,7 @@
             android:text="+"
             android:textSize="24sp"
             android:textStyle="bold"
-            android:textColor="#FFFFFF" />
+            android:textColor="@color/widget_preview_on_primary" />
     </LinearLayout>
 
 </LinearLayout>

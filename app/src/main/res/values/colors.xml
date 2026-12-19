@@ -3,4 +3,14 @@
     <color name="ic_launcher_background">#2E90FA</color>
     <!-- 启动窗口底色与应用背景一致，避免冷启动闪白 -->
     <color name="window_background">#F6F8FA</color>
+    <!-- 桌面组件静态预览配色（对应 LightColors） -->
+    <color name="widget_preview_surface">#FFFFFF</color>
+    <color name="widget_preview_surface_variant">#EFF3F7</color>
+    <color name="widget_preview_on_surface">#1F2329</color>
+    <color name="widget_preview_on_surface_variant">#6E7784</color>
+    <color name="widget_preview_primary">#2E90FA</color>
+    <color name="widget_preview_on_primary">#FFFFFF</color>
+    <color name="widget_preview_primary_container">#E3F0FF</color>
+    <color name="widget_preview_on_primary_container">#0D5FB8</color>
+    <color name="widget_preview_outline">#E3E9F0</color>
 </resources>
