@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 组件默认 4x2，最小可缩至 110×56dp（支持 2×1 / 2×2 / 4×1 / 4×2 / 4×4 等多尺寸），纵向不设上限以支持列表无限扩展。 -->
+    <!-- 组件默认 4x2，最小可缩至 110×56dp（支持 2×1 / 2×2 / 4×1 / 4×2 / 4×4 等多尺寸）。 -->
+    <!-- 显式设置较大 maxResizeHeight 以允许列表扩展至较大长度。 -->
     <integer name="anime_checker_widget_target_cell_width">4</integer>
     <integer name="anime_checker_widget_target_cell_height">2</integer>
     <dimen name="anime_checker_widget_min_width">256dp</dimen>
@@ -8,4 +9,5 @@
     <dimen name="anime_checker_widget_min_resize_width">110dp</dimen>
     <dimen name="anime_checker_widget_min_resize_height">56dp</dimen>
     <dimen name="anime_checker_widget_max_resize_width">624dp</dimen>
+    <dimen name="anime_checker_widget_max_resize_height">800dp</dimen>
 </resources>
